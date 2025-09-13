@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Coleção de Livros</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f4f8;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .header h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1rem;
+            margin-top: 8px;
+        }
+
+        .add-book-btn {
+            display: block;
+            width: 200px;
+            margin: 0 auto 25px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            background-color: #3498db;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
+        }
+
+        .add-book-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .book-list {
+            display: grid;
+            gap: 25px;
+        }
+
+        .book-card {
+            display: flex;
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            align-items: center;
+            position: relative;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        .book-cover {
+            width: 100px;
+            height: 150px;
+            border-radius: 6px;
+            object-fit: cover;
+            margin-right: 20px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .book-details {
+            flex-grow: 1;
+        }
+
+        .book-details h2 {
+            font-size: 1.5rem;
+            color: #34495e;
+            margin: 0 0 5px;
+        }
+
+        .book-details p {
+            font-size: 1rem;
+            margin: 0 0 5px;
+            color: #555;
+        }
+
+        .book-details .author {
+            font-style: italic;
+            color: #7f8c8d;
+        }
+
+        .book-details .summary {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        /* Estilos do Modal de Cadastro */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            padding: 25px 35px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: #555;
+            text-decoration: none;
+        }
+
+        .modal h2 {
+            text-align: center;
+            color: #34495e;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .form-actions button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .form-actions .submit-btn {
+            background-color: #27ae60;
+            color: #fff;
+        }
+
+        .form-actions .submit-btn:hover {
+            background-color: #229954;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Minha Biblioteca Pessoal</h1>
+        <p>Uma coleção curada dos meus livros favoritos.</p>
+    </div>
+
+    <button class="add-book-btn">Adicionar Livro</button>
+
+    <div class="book-list" id="book-list">
+        <!-- Livros serão renderizados aqui pelo JavaScript -->
+    </div>
+</div>
+
+<!-- Modal de Cadastro de Livro -->
+<div id="addBookModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn">&times;</span>
+        <h2>Adicionar Novo Livro</h2>
+        <form id="add-book-form">
+            <div class="form-group">
+                <label for="book-title">Título:</label>
+                <input type="text" id="book-title" name="book-title" required>
+            </div>
+            <div class="form-group">
+                <label for="book-author">Autor:</label>
+                <input type="text" id="book-author" name="book-author" required>
+            </div>
+            <div class="form-group">
+                <label for="book-genre">Gênero:</label>
+                <input type="text" id="book-genre" name="book-genre" required>
+            </div>
+            <div class="form-group">
+                <label for="book-pages">Páginas:</label>
+                <input type="number" id="book-pages" name="book-pages" required>
+            </div>
+            <div class="form-group">
+                <label for="book-format">Formato:</label>
+                <select id="book-format" name="book-format" required>
+                    <option value="Capa Dura">Capa Dura</option>
+                    <option value="Capa Comum">Capa Comum</option>
+                    <option value="E-book">E-book</option>
+                    <option value="Audiobook">Audiobook</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="book-cover">Capa do Livro:</label>
+                <input type="file" id="book-cover" name="book-cover" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label for="book-summary">Resumo (opcional):</label>
+                <textarea id="book-summary" name="book-summary" rows="4"></textarea>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="submit-btn">Salvar Livro</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script type="module">
+    // Importa as funções necessárias do Firebase
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+    // Variáveis globais do ambiente
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    // Inicializa o Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+    const storage = getStorage(app);
+
+    // Seletores de elementos do DOM
+    const modal = document.getElementById('addBookModal');
+    const openModalBtn = document.querySelector('.add-book-btn');
+    const closeModalBtn = document.querySelector('.close-btn');
+    const form = document.getElementById('add-book-form');
+    const bookList = document.getElementById('book-list');
+
+    // Função para renderizar um card de livro na página
+    function renderBookCard(book, bookId) {
+        const coverUrl = book.coverUrl || "https://via.placeholder.com/100x150?text=Capa";
+        const bookCardHTML = `
+            <div class="book-card" data-id="${bookId}">
+                <button class="delete-btn" data-id="${bookId}">&times;</button>
+                <img src="${coverUrl}" alt="Capa de ${book.title}" class="book-cover">
+                <div class="book-details">
+                    <h2>${book.title}</h2>
+                    <p class="author">${book.author}</p>
+                    <p><strong>Gênero:</strong> ${book.genre}</p>
+                    <p><strong>Páginas:</strong> ${book.pages}</p>
+                    <p><strong>Formato:</strong> ${book.format}</p>
+                    <p class="summary">${book.summary}</p>
+                </div>
+            </div>
+        `;
+        bookList.insertAdjacentHTML('beforeend', bookCardHTML);
+    }
+
+    // Função principal que configura a aplicação
+    async function setupApp() {
+        try {
+            // Autentica o usuário
+            if (initialAuthToken) {
+                await signInWithCustomToken(auth, initialAuthToken);
+            } else {
+                await signInAnonymously(auth);
+            }
+            const userId = auth.currentUser.uid;
+
+            // Define o caminho da coleção de livros
+            const booksCollectionPath = `artifacts/${appId}/users/${userId}/books`;
+            const booksCollection = collection(db, booksCollectionPath);
+
+            // Escuta as mudanças em tempo real no banco de dados (onSnapshot)
+            onSnapshot(query(booksCollection), (querySnapshot) => {
+                // Limpa a lista para renderizar os dados atualizados
+                bookList.innerHTML = '';
+                querySnapshot.forEach((doc) => {
+                    const bookData = doc.data();
+                    const bookId = doc.id;
+                    renderBookCard(bookData, bookId);
+                });
+            });
+
+            // Abrir o modal
+            openModalBtn.addEventListener('click', () => {
+                modal.style.display = 'flex';
+            });
+
+            // Fechar o modal
+            closeModalBtn.addEventListener('click', () => {
+                form.reset();
+                modal.style.display = 'none';
+            });
+
+            // Fechar o modal clicando fora dele
+            window.addEventListener('click', (event) => {
+                if (event.target === modal) {
+                    form.reset();
+                    modal.style.display = 'none';
+                }
+            });
+
+            // Adicionar novo livro ao submeter o formulário
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+
+                const title = document.getElementById('book-title').value;
+                const author = document.getElementById('book-author').value;
+                const genre = document.getElementById('book-genre').value;
+                const pages = parseInt(document.getElementById('book-pages').value);
+                const format = document.getElementById('book-format').value;
+                const summary = document.getElementById('book-summary').value || 'Sem resumo disponível.';
+                const coverFile = document.getElementById('book-cover').files[0];
+                let coverUrl = null;
+
+                // Faz o upload da imagem se um arquivo foi selecionado
+                if (coverFile) {
+                    try {
+                        const storageRef = ref(storage, `artifacts/${appId}/user/${userId}/${Date.now()}-${coverFile.name}`);
+                        const uploadTask = await uploadBytes(storageRef, coverFile);
+                        coverUrl = await getDownloadURL(uploadTask.ref);
+                    } catch (e) {
+                        console.error("Erro ao fazer upload da capa: ", e);
+                    }
+                }
+
+                const newBook = {
+                    title,
+                    author,
+                    genre,
+                    pages,
+                    format,
+                    summary,
+                    coverUrl,
+                };
+
+                try {
+                    await addDoc(booksCollection, newBook);
+                    form.reset();
+                    modal.style.display = 'none';
+                } catch (e) {
+                    console.error("Erro ao adicionar documento: ", e);
+                }
+            });
+
+            // Event listener para excluir livros
+            bookList.addEventListener('click', async (event) => {
+                if (event.target.classList.contains('delete-btn')) {
+                    const bookId = event.target.dataset.id;
+                    try {
+                        const bookDoc = doc(db, booksCollectionPath, bookId);
+                        await deleteDoc(bookDoc);
+                    } catch (e) {
+                        console.error("Erro ao excluir documento: ", e);
+                    }
+                }
+            });
+
+        } catch (error) {
+            console.error("Erro ao inicializar o aplicativo:", error);
+        }
+    }
+
+    setupApp();
+</script>
+
+</body>
+</html>
